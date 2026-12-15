@@ -1,0 +1,22 @@
+{
+  "topics": [
+    {"id": "coins", "title": "錢幣"},
+    {"id": "addition", "title": "加法"}
+  ],
+  "today": ["addition-story"],
+  "lessons": [
+    {
+      "id": "addition-story",
+      "title": "加法應用題練習",
+      "topic": "addition",
+      "url": "https://ting03040929-cmyk.github.io/sped-box-addition/"
+    },
+    {
+      "id": "make-ten",
+      "title": "加法互動教材",
+      "description": "湊成 10 混合練習",
+      "topic": "addition",
+      "url": "https://claude.ai/artifact/K3DVHQNpzA6eVqLb2dBsmJ"
+    }
+  ]
+}
