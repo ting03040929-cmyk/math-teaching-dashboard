@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="依主題找數學互動教材，或打開今天上課要用的練習。">
+<title>數學互動教材入口</title>
+<style>
+:root{color-scheme:light;--ink:#16263c;--muted:#506079;--navy:#162b46;--blue:#234acc;--line:#d9e3f0;--surface:#fff;--bg:#f3f6fb;--tint:#eaf0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid #4875fa;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1260px;width:calc(100% - 64px);margin-inline:auto}
+header{background:var(--navy);border-top:5px solid #5378fd;color:#fff}
+.masthead{display:flex;align-items:center;gap:17px;padding:26px 0 28px}
+.mark{background:#ffda82;border-radius:12px;display:grid;place-items:center;color:var(--navy);flex:none;width:53px;height:53px;font-weight:800;font-size:28px}
+h1{font-size:clamp(1.45rem,3vw,2.16rem);letter-spacing:.025em;line-height:1.25}
+header p{color:#d6e2f5;font-size:.91rem;margin-top:6px}
+main{padding-block:25px 46px}
+.today{border:1px solid #cbd8f6;border-top:4px solid var(--blue);border-radius:12px;padding:16px 18px 18px;background:var(--surface)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.heading{display:flex;align-items:center;gap:9px}
+h2{font-size:1.24rem}
+.count{background:var(--tint);color:#284493;border-radius:999px;font-size:.78rem;padding:2px 8px;font-weight:700}
+#today-list{margin-top:11px}
+.library{margin-top:24px}
+.search{min-height:44px;width:min(100%,250px);padding:7px 11px;border:1px solid #bac9dd;border-radius:8px;background:white;color:var(--ink)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-block:12px 8px}
+.chip,.retry,.open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:white;color:var(--ink);text-decoration:none;font-weight:650;cursor:pointer}
+.chip:hover,.retry:hover{background:var(--tint)}
+.chip[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+.hint{color:var(--muted);font-size:.87rem}
+#results{min-height:1.5em;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.card{min-width:0;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:start;align-items:start;background:white;border:1px solid var(--line);border-radius:10px;padding:11px 13px;gap:4px}
+.today .card{background:#f8faff;border-color:#d7e2fc}
+.topic{display:inline-block;background:var(--tint);color:#284493;border-radius:5px;padding:2px 8px;font-weight:700;font-size:.75rem}
+h3{font-size:1.05rem;overflow-wrap:anywhere}
+.description{overflow-wrap:anywhere}
+.open{background:var(--blue);border-color:var(--blue);color:white;min-height:42px;font-size:.9rem;margin-top:4px}
+.open:hover{background:#1939ac}
+.empty,.error{grid-column:1/-1;border-radius:8px;border:1px dashed #c8d4e7;padding:12px;color:var(--muted);font-size:.91rem;background:#fafcff}
+.error{margin-top:12px;color:#8a222e}
+.error .retry{margin-left:8px}
+@media(max-width:720px){.wrap{width:calc(100% - 34px)}.masthead{padding-block:20px}}
+@media(max-width:480px){.wrap{width:calc(100% - 24px)}.masthead{gap:11px}.mark{width:45px;height:45px}.today{padding:12px}main{padding-top:16px}.search{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <span class="mark" aria-hidden="true">∑</span>
+    <div>
+      <h1>數學互動教材入口</h1>
+      <p>上課直接開啟，也可依主題找練習。</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="today" aria-labelledby="today-heading">
+    <div class="heading"><h2 id="today-heading">今天上課</h2><span class="count" id="today-count" hidden></span></div>
+    <div class="grid" id="today-list"></div>
+  </section>
+
+  <section class="library" aria-labelledby="library-heading">
+    <div class="row">
+      <h2 id="library-heading">主題教材庫</h2>
+      <input type="search" class="search" id="search" aria-label="搜尋教材" placeholder="搜尋教材名稱或主題" disabled>
+    </div>
+    <nav id="topics" aria-label="教材主題"></nav>
+    <p class="hint" role="status" id="results">正在讀取教材…</p>
+    <div class="grid" id="lesson-list"></div>
+  </section>
+
+  <div class="error" id="load-error" hidden>
+    目前無法載入教材。
+    <button class="retry" id="retry" type="button">再試一次</button>
+  </div>
+  <noscript><p class="error">請在瀏覽器開啟 JavaScript 後重新載入。</p></noscript>
+</main>
+<script>
+'use strict';
+
+const get = id => document.getElementById(id);
+const search = get('search');
+let catalog;
+let activeTopic = '';
+
+function node(tag, className, text) {
+  const result = document.createElement(tag);
+  if (className) result.className = className;
+  if (text !== undefined) result.textContent = text;
+  return result;
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function card(lesson, topicTitle) {
+  const entry = node('article', 'card');
+  const url = safeUrl(lesson.url);
+  const open = node('a', 'open', '開啟教材 ↗');
+  open.href = url.href;
+  open.target = '_blank';
+  open.rel = 'noopener noreferrer';
+  open.setAttribute('aria-label', '開啟教材 ' + lesson.title + '（新分頁）');
+  entry.append(
+    node('span', 'topic', topicTitle),
+    node('h3', '', lesson.title),
+    node('p', 'hint description', lesson.description || url.hostname),
+    open
+  );
+  return entry;
+}
+
+function showList(target, lessons, emptyMessage, topics) {
+  target.replaceChildren(...(lessons.length
+    ? lessons.map(lesson => card(lesson, topics.get(lesson.topic)))
+    : [node('p', 'empty', emptyMessage)]));
+}
+
+function renderTopics() {
+  get('topics').replaceChildren(...[{id:'', title:'全部主題'}, ...catalog.topics].map(topic => {
+    const button = node('button', 'chip', topic.title);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(topic.id === activeTopic));
+    button.addEventListener('click', () => {
+      activeTopic = topic.id;
+      for (const chip of get('topics').children) {
+        chip.setAttribute('aria-pressed', String(chip === button));
+      }
+      renderLists();
+    });
+    return button;
+  }));
+}
+
+function renderLists() {
+  const topics = new Map(catalog.topics.map(topic => [topic.id, topic.title]));
+  const usable = catalog.lessons.filter(lesson => topics.has(lesson.topic) && safeUrl(lesson.url));
+  const pinned = new Set(catalog.today);
+  const byId = new Map(usable.map(lesson => [lesson.id, lesson]));
+  const today = [...pinned].map(id => byId.get(id)).filter(Boolean);
+  const query = search.value.trim().toLocaleLowerCase('zh-Hant-TW');
+  const matches = lesson => [lesson.title, lesson.description || '', topics.get(lesson.topic)]
+    .join(' ').toLocaleLowerCase('zh-Hant-TW').includes(query);
+  // A topic limits the library. Search applies to both lists.
+  const visibleToday = today.filter(matches);
+  const inTopic = usable.filter(lesson => !activeTopic || lesson.topic === activeTopic);
+  const visibleLibrary = inTopic.filter(lesson => !pinned.has(lesson.id) && matches(lesson));
+  const todayCount = get('today-count');
+  todayCount.hidden = false;
+  todayCount.textContent = visibleToday.length + ' 筆';
+  showList(get('today-list'), visibleToday, query ? '今天上課沒有符合的教材。' : '目前沒有指定今天上課的教材。', topics);
+
+  const scope = topics.get(activeTopic) ?? '全部主題';
+  const pinnedInTopic = inTopic.filter(lesson => pinned.has(lesson.id) && matches(lesson)).length;
+  const detail = pinnedInTopic ? ' ・ ' + pinnedInTopic + ' 筆列在今天上課' : '';
+  get('results').textContent = scope + ' ・ ' + visibleLibrary.length + ' 筆' + detail;
+  const empty = query ? '這個主題沒有符合搜尋的教材。' :
+    pinnedInTopic ? '這個主題的教材已列在上方。' : '這個主題目前沒有公開教材。';
+  showList(get('lesson-list'), visibleLibrary, empty, topics);
+}
+
+async function load() {
+  get('load-error').hidden = true;
+  get('results').textContent = '正在讀取教材…';
+  try {
+    const response = await fetch('./catalog.json', {cache:'no-cache'});
+    if (!response.ok) throw Error('教材清單無法取得');
+    const data = await response.json();
+    if (!['topics', 'today', 'lessons'].every(key => Array.isArray(data[key]))) {
+      throw Error('教材清單格式錯誤');
+    }
+    catalog = data;
+    search.disabled = false;
+    renderTopics();
+    renderLists();
+  } catch {
+    get('results').textContent = '';
+    get('load-error').hidden = false;
+  }
+}
+
+search.addEventListener('input', renderLists);
+get('retry').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
