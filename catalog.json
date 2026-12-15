@@ -6,6 +6,18 @@
   "today": ["coin-practice"],
   "lessons": [
     {
+      "id": "make-ten-ten-frame",
+      "title": "湊成 10：十格練習",
+      "topic": "addition",
+      "url": "https://claude.ai/artifact/NQ8MqzVKHAqVb2mPYBCBVh"
+    },
+    {
+      "id": "make-ten-pairs",
+      "title": "湊成 10 配對遊戲",
+      "topic": "addition",
+      "url": "https://claude.ai/artifact/1vqEvWGFswxQPXfcqjfxw8"
+    },
+    {
       "id": "coin-practice",
       "title": "生活硬幣互動練習",
       "description": "數數有多少錢、練習拿錢與教師示範",
