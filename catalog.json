@@ -3,8 +3,22 @@
     {"id": "coins", "title": "錢幣"},
     {"id": "addition", "title": "加法"}
   ],
-  "today": ["addition-story"],
+  "today": ["coin-practice"],
   "lessons": [
+    {
+      "id": "coin-practice",
+      "title": "生活硬幣互動練習",
+      "description": "數數有多少錢、練習拿錢與教師示範",
+      "topic": "coins",
+      "url": "https://ting03040929-cmyk.github.io/sped-coin-practice/"
+    },
+    {
+      "id": "coin-seven-exercises",
+      "title": "錢幣七種題型互動練習",
+      "description": "1 元、5 元、10 元、50 元的課堂與回家練習",
+      "topic": "coins",
+      "url": "https://ting03040929-cmyk.github.io/sped-coin-practice/07-index.html"
+    },
     {
       "id": "addition-story",
       "title": "加法應用題練習",
