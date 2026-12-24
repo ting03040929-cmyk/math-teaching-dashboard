@@ -6,6 +6,13 @@
   "today": ["coin-practice"],
   "lessons": [
     {
+      "id": "coin-exchange",
+      "title": "生活硬幣換錢互動練習",
+      "description": "1 元、5 元、10 元、50 元換錢練習",
+      "topic": "coins",
+      "url": "https://ting03040929-cmyk.github.io/sped-coin-exchange/"
+    },
+    {
       "id": "make-ten-ten-frame",
       "title": "湊成 10：十格練習",
       "topic": "addition",
