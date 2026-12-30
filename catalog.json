@@ -3,7 +3,7 @@
     {"id": "coins", "title": "錢幣"},
     {"id": "addition", "title": "加法"}
   ],
-  "today": ["coin-practice"],
+  "today": ["coin-ex8-small-to-big", "coin-practice"],
   "lessons": [
     {
       "id": "coin-exchange",
